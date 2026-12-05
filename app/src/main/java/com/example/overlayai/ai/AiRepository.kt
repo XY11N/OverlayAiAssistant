@@ -61,6 +61,48 @@ class AiRepository(
     }
 
     /**
+     * Mengambil daftar ID model aktif langsung dari endpoint /models (Groq / OpenAI-compatible).
+     */
+    suspend fun fetchAvailableModels(): Result<List<String>> = withContext(Dispatchers.IO) {
+        try {
+            val settings = settingsRepository.getSettings()
+            if (settings.apiKey.isBlank()) {
+                return@withContext Result.failure(IllegalStateException("API Key belum diisi."))
+            }
+
+            val api = createRetrofitApi(settings.baseUrl)
+            val response = api.getModels(authorization = "Bearer ${settings.apiKey}")
+
+            if (response.isSuccessful) {
+                val allModels = response.body()?.data.orEmpty()
+                    .filter { it.id.isNotBlank() && (it.active != false) }
+                    .map { it.id.trim() }
+
+                // Saring model khusus audio/TTS (whisper, tts) agar hanya menampilkan model chat
+                val chatModels = allModels.filterNot { id ->
+                    val lower = id.lowercase()
+                    lower.contains("whisper") || lower.contains("tts")
+                }
+
+                val finalModels = (chatModels.ifEmpty { allModels }).distinct().sorted()
+                if (finalModels.isEmpty()) {
+                    Result.failure(IOException("Tidak ada model aktif yang dikembalikan server."))
+                } else {
+                    Result.success(finalModels)
+                }
+            } else {
+                val errBody = response.errorBody()?.string().orEmpty()
+                val parsedMsg = parseErrorMessage(errBody, response.code())
+                Result.failure(IOException(parsedMsg))
+            }
+        } catch (e: Exception) {
+            Result.failure(
+                IOException("Gagal mengambil daftar model: ${e.localizedMessage ?: "Periksa koneksi/URL"}")
+            )
+        }
+    }
+
+    /**
      * Menguji koneksi API dengan mengirim request singkat non-streaming.
      */
     suspend fun testConnection(): Result<String> = withContext(Dispatchers.IO) {
@@ -153,8 +195,6 @@ class AiRepository(
 
             val source = body.source()
             val accumulatedText = StringBuilder()
-
-            // Menyimpan akumulasi streaming tool_calls berdasarkan index
             val toolCallBuilders = mutableMapOf<Int, MutableToolCallBuilder>()
 
             while (currentCoroutineContext().isActive && !source.exhausted()) {
@@ -174,14 +214,12 @@ class AiRepository(
                     val choice = chunk.choices.firstOrNull() ?: continue
                     val delta = choice.delta
 
-                    // 1. Streaming teks jawaban
                     val tokenText = delta.content
                     if (!tokenText.isNullOrEmpty()) {
                         accumulatedText.append(tokenText)
                         emit(AiStreamEvent.Token(tokenText))
                     }
 
-                    // 2. Streaming potongan function call
                     delta.toolCalls?.forEach { deltaTool ->
                         val builder = toolCallBuilders.getOrPut(deltaTool.index) {
                             MutableToolCallBuilder()
