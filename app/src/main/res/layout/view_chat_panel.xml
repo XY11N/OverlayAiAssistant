@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/chat_bg"
+    android:elevation="10dp"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Header Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/app_name"
+            android:textColor="#F8FAFC"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_read_screen"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:backgroundTint="#1E293B"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="@string/btn_read_screen"
+            android:textAllCaps="false"
+            android:textColor="#38BDF8"
+            android:textSize="12sp" />
+
+        <ImageButton
+            android:id="@+id/btn_close_chat"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="6dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/btn_close"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:tint="#94A3B8" />
+    </LinearLayout>
+
+    <!-- Status / Streaming Indicator -->
+    <TextView
+        android:id="@+id/tv_chat_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="#38BDF8"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <!-- Scrollable Chat History -->
+    <ScrollView
+        android:id="@+id/chat_scroll_view"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:fadeScrollbars="false">
+
+        <LinearLayout
+            android:id="@+id/chat_messages_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <!-- Input Box + Send Button -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/et_chat_input"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/chat_bg"
+            android:hint="@string/hint_chat_input"
+            android:imeOptions="actionSend"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLines="3"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:textColor="#F8FAFC"
+            android:textColorHint="#64748B"
+            android:textSize="13.5sp" />
+
+        <ImageButton
+            android:id="@+id/btn_send_chat"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bubble_bg"
+            android:contentDescription="@string/btn_send"
+            android:src="@android:drawable/ic_menu_send"
+            android:tint="#FFFFFF" />
+    </LinearLayout>
+
+</LinearLayout>
