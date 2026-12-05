@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -202,7 +203,7 @@ fun SettingsScreen(
                         onValueChange = { settingsViewModel.onApiKeyChanged(it) },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("API Key (Terenkripsi)") },
-                        placeholder = { Text("sk-...") },
+                        placeholder = { Text("gsk_... atau sk-...") },
                         singleLine = true,
                         visualTransformation = if (showApiKey) {
                             VisualTransformation.None
@@ -228,28 +229,73 @@ fun SettingsScreen(
                         onValueChange = { settingsViewModel.onBaseUrlChanged(it) },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Base URL") },
-                        placeholder = { Text("https://api.openai.com/v1/") },
+                        placeholder = { Text("https://api.groq.com/openai/v1/") },
                         singleLine = true
                     )
+
+                    // Preset cepat Base URL agar tidak salah ketik / copy-paste
+                    val urlPresets = listOf(
+                        "Groq" to "https://api.groq.com/openai/v1/",
+                        "OpenAI" to "https://api.openai.com/v1/",
+                        "OpenRouter" to "https://openrouter.ai/api/v1/"
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        urlPresets.forEach { (label, url) ->
+                            FilterChip(
+                                selected = uiState.baseUrlInput.trim() == url,
+                                onClick = { settingsViewModel.onBaseUrlChanged(url) },
+                                label = { Text("URL $label") }
+                            )
+                        }
+                    }
 
                     OutlinedTextField(
                         value = uiState.modelNameInput,
                         onValueChange = { settingsViewModel.onModelNameChanged(it) },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Model Name") },
-                        placeholder = { Text("gpt-4o-mini") },
+                        placeholder = { Text("llama-3.1-8b-instant") },
                         singleLine = true
                     )
 
-                    val presetModels = listOf("gpt-4o-mini", "gpt-4o", "deepseek-chat")
+                    // Tombol ambil daftar model aktif langsung dari API (/models)
+                    OutlinedButton(
+                        onClick = { settingsViewModel.fetchActiveModels() },
+                        enabled = !uiState.isFetchingModels && !uiState.isTestingConnection,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (uiState.isFetchingModels) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Mengambil Daftar Model...")
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Ambil Daftar Model Aktif dari API")
+                        }
+                    }
+
+                    val displayedModels = uiState.availableModels.ifEmpty {
+                        listOf("llama-3.1-8b-instant", "gpt-4o-mini", "deepseek-chat")
+                    }
+
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        presetModels.forEach { preset ->
+                        displayedModels.forEach { modelId ->
                             FilterChip(
-                                selected = uiState.modelNameInput == preset,
-                                onClick = { settingsViewModel.onModelNameChanged(preset) },
-                                label = { Text(preset) }
+                                selected = uiState.modelNameInput == modelId,
+                                onClick = { settingsViewModel.onModelNameChanged(modelId) },
+                                label = { Text(modelId) }
                             )
                         }
                     }
@@ -267,7 +313,7 @@ fun SettingsScreen(
 
                         OutlinedButton(
                             onClick = { settingsViewModel.testApiConnection() },
-                            enabled = !uiState.isTestingConnection,
+                            enabled = !uiState.isTestingConnection && !uiState.isFetchingModels,
                             modifier = Modifier.weight(1f)
                         ) {
                             if (uiState.isTestingConnection) {
