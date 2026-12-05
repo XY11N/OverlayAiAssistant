@@ -55,6 +55,19 @@ data class DeltaFunctionCall(
 )
 
 @Serializable
+data class ModelsListResponse(
+    val data: List<ModelInfo> = emptyList()
+)
+
+@Serializable
+data class ModelInfo(
+    val id: String = "",
+    @SerialName("owned_by")
+    val ownedBy: String? = null,
+    val active: Boolean? = null
+)
+
+@Serializable
 data class ApiErrorResponse(
     val error: ApiErrorBody? = null
 )
