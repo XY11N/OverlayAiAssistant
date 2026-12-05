@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Overlay AI Assistant</string>
+    <string name="accessibility_service_label">Overlay AI Screen Reader</string>
+    <string name="accessibility_service_description">Mengizinkan Overlay AI Assistant membaca teks layar aktif dan menjalankan klik, ketik, atau gulir layar sesuai persetujuan Anda.</string>
+    <string name="btn_read_screen">Baca Layar</string>
+    <string name="btn_close">Tutup</string>
+    <string name="btn_send">Kirim</string>
+    <string name="hint_chat_input">Tanya AI atau beri perintah...</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_approve">Izinkan</string>
+</resources>
