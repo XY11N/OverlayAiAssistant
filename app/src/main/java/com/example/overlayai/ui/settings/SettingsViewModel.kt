@@ -26,6 +26,8 @@ data class SettingsUiState(
     val hasOverlayPermission: Boolean = false,
     val hasAccessibilityPermission: Boolean = false,
     val isTestingConnection: Boolean = false,
+    val isFetchingModels: Boolean = false,
+    val availableModels: List<String> = emptyList(),
     val statusBannerMessage: String? = null,
     val isStatusError: Boolean = false
 )
@@ -102,6 +104,55 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 modelNameInput = updated.modelName,
                 statusBannerMessage = "Konfigurasi tersimpan dengan enkripsi.",
                 isStatusError = false
+            )
+        }
+    }
+
+    fun fetchActiveModels() {
+        saveSettings()
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isFetchingModels = true,
+                    statusBannerMessage = "Mengambil daftar model aktif dari server API...",
+                    isStatusError = false
+                )
+            }
+            val result = aiRepository.fetchAvailableModels()
+            result.fold(
+                onSuccess = { models ->
+                    val currentModel = _uiState.value.modelNameInput
+                    val selectedModel = if (models.contains(currentModel)) {
+                        currentModel
+                    } else {
+                        models.firstOrNull { it.contains("llama-3.1-8b", ignoreCase = true) }
+                            ?: models.firstOrNull { it.contains("llama", ignoreCase = true) }
+                            ?: models.first()
+                    }
+                    settingsRepository.saveApiConfig(
+                        apiKey = _uiState.value.apiKeyInput,
+                        baseUrl = _uiState.value.baseUrlInput,
+                        modelName = selectedModel
+                    )
+                    _uiState.update {
+                        it.copy(
+                            isFetchingModels = false,
+                            availableModels = models,
+                            modelNameInput = selectedModel,
+                            statusBannerMessage = "Ditemukan ${models.size} model aktif. Ketuk chip model di bawah untuk memilih.",
+                            isStatusError = false
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            isFetchingModels = false,
+                            statusBannerMessage = err.message ?: "Gagal mengambil daftar model.",
+                            isStatusError = true
+                        )
+                    }
+                }
             )
         }
     }
